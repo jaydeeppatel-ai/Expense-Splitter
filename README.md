@@ -32,7 +32,7 @@ The app will use a settle-up algorithm to reduce the number of payments needed b
 
 ## 4-Week Roadmap (12 Dec – 10 Jan)
 
-- [ ] **Week 1 (12–18 Dec) — Setup, Database & Login:** Set up the project with React, FastAPI and PostgreSQL. Create the main database tables, implement signup and login, and add the option to create a group and save it in the database.
+- [x] **Week 1 (12–18 Dec) — Setup, Database & Login:** Set up the project with React, FastAPI and PostgreSQL. Create the main database tables, implement signup and login, and add the option to create a group and save it in the database.
 
 - [ ] **Week 2 (19–25 Dec) — Expenses & Splitting:** Create the Add Expense form with Equal, Exact and Percentage split options using paise. Add expense history, edit and delete features, and show the live balance of each group member.
 
@@ -42,7 +42,40 @@ The app will use a settle-up algorithm to reduce the number of payments needed b
 
 ## Setup & Run
 
-I will update this section after setting up the FastAPI backend and React frontend in Week 1. It will include the steps to install and run the project.
+### Prerequisites
+- Python `3.14+` and [`uv`](https://docs.astral.sh/uv/)
+- Node.js LTS (`24+`) and `npm`
+- A PostgreSQL database (Supabase)
+
+### 1. Database
+Open the Supabase SQL Editor and run [`backend/schema.sql`](backend/schema.sql) to create the 5 tables (`users`, `groups`, `group_members`, `expenses`, `splits`) and indexes.
+
+### 2. Backend (FastAPI)
+```bash
+cd backend
+cp .env.example .env
+# Fill in DATABASE_URL (URL-encode special characters like @ as %40) and JWT_SECRET
+uv sync
+uv run fastapi dev main.py
+```
+The API runs at `http://localhost:8000` (interactive Swagger docs at `http://localhost:8000/docs`).
+
+### 3. Frontend (React + Vite)
+In a separate terminal:
+```bash
+cd frontend
+npm install
+npm run dev
+```
+Open `http://localhost:5173` (use `localhost`, not `127.0.0.1`, to match the backend CORS origin).  
+By default, the frontend calls `http://localhost:8000`. To point at another backend URL, set `VITE_API_URL` in `frontend/.env`.
+
+### Verification Checks
+```bash
+cd frontend
+npm run lint
+npm run build
+```
 
 ## Live Demo & Video
 
@@ -50,4 +83,4 @@ I will add the deployed project link and demo video here in Week 4.
 
 ## Project Notes & Lessons Learned
 
-I will keep updating this section with the tools I use, problems I face, bugs I fix and things I learn while building the project.
+See [`NOTES.md`](NOTES.md) for the tools used, bugs hit and fixes, and concepts learned along the way, and [`PROGRESS.md`](PROGRESS.md) for week-by-week status.
