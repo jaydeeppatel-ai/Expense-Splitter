@@ -39,6 +39,7 @@ class UserResponse(BaseModel):
     email: EmailStr
     created_at: datetime
 
+
 class LoginRequest(BaseModel):
     email: EmailStr
     password: str = Field(min_length=1)
@@ -54,6 +55,7 @@ class LoginRequest(BaseModel):
 class TokenResponse(BaseModel):
     access_token: str
     token_type: str = "bearer"
+
 
 class GroupCreateRequest(BaseModel):
     name: str = Field(max_length=100)
@@ -73,4 +75,22 @@ class GroupResponse(BaseModel):
     id: int
     name: str
     created_by: int
-    created_at: datetime    
+    created_at: datetime
+
+
+class GroupMemberAddRequest(BaseModel):
+    email: EmailStr
+
+    @field_validator("email", mode="before")
+    @classmethod
+    def normalize_email(cls, value):
+        if isinstance(value, str):
+            return value.strip().lower()
+        return value
+
+
+class GroupMemberResponse(BaseModel):
+    id: int
+    name: str
+    email: EmailStr
+    joined_at: datetime

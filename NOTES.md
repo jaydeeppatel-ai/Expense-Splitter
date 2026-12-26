@@ -4,7 +4,7 @@
 
 - **Version Control:** Git (`2.56.1`), GitHub CLI (`gh 2.106.1`)
 - **Database:** PostgreSQL via Supabase (`backend/schema.sql`)
-- **Backend:** Python (`3.14.10`), `uv` (`0.13.13`), FastAPI (`0.168.3`), Pydantic (`2.14.4`), `pwdlib[argon2]` (`0.4.2`), `PyJWT` (`2.15.1`), `psycopg[binary]` (`3.3.10`), `python-dotenv` (`1.2.4`)
+- **Backend:** Python (`3.14.10`), `uv` (`0.13.13`), FastAPI (`0.168.3`), Pydantic (`2.14.4`), `pwdlib[argon2]` (`0.4.2`), `PyJWT` (`2.15.1`), `psycopg[binary]` (`3.3.10`), `python-dotenv` (`1.2.4`), `pytest` (`9.2.0`, dev)
 - **Frontend:** React (`19.3.1`, JavaScript), Vite (`8.4.5`), `oxlint` (`1.98.0`), Node.js LTS (`24.22.3`), `npm` (`12.2.3`)
 
 ## What Broke & How I Fixed It
@@ -40,3 +40,9 @@
   - Checked `res.ok` in `apiFetch` because `fetch()` doesn't reject on `4xx`/`5xx`, attached `error.status` so the UI clears tokens on `401` while keeping the session on `500`/network errors, and formatted both string `detail` (`401`/`409`) and array `detail` (`422` validation errors) cleanly.
   - Configured FastAPI `CORSMiddleware` explicitly for `http://localhost:5173` (with `allow_credentials=False` since we use `Bearer` headers) so browser `OPTIONS` preflight requests succeed.
   - Kept frontend validation (`!trimmedName`, `minLength`, `maxLength`) strictly for UX and avoiding wasted DB round-trips—FastAPI remains the security boundary.
+
+- **2026-12-26 (Week 2 — Integer-Paise Splitting, Group Authorization & `pytest`):**
+  - Used `divmod(amount_paise, n)` sorted by `user_id` for deterministic equal splits, and integer basis points (`100% = 10_000`) with the largest-remainder rule (`key=lambda uid: (-remainders[uid], uid)`) for percentage splits so sums always match `amount_paise` with zero floats.
+  - Allowed `amount_paise >= 0` on individual splits (valid for `0`-paise/0% participants and tiny equal splits like `2` paise across `3` people) while keeping `> 0` on total expenses; explicitly rejected Python `bool` values since `isinstance(True, int)` is `True`.
+  - Separated **authentication** (`get_current_user` via JWT) from **authorization** (`require_group_member` via `group_members`). Returned `404` instead of `403` for non-members so outsiders cannot probe which group IDs exist, and checked membership *before* querying `users` by email so outsiders cannot probe registered accounts.
+  - Used `UNIQUE (group_id, user_id)` + `except psycopg.errors.UniqueViolation` (`409`) for race-safe member inserts, explicit `SELECT` columns + `GroupMemberResponse` so `password_hash` can never leak, and `TestClient` with `app.dependency_overrides` + a fake `get_conn` so endpoint tests run locally in milliseconds without waiting on Supabase.
